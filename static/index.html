@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>视频审核工具 · Video &amp; Cover Review</title>
+  <link rel="stylesheet" href="/static/app.css?v=3">
+</head>
+<body>
+  <a href="#stageMain" class="skip-link visually-hidden">跳转到审阅画布</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="btn ghost icon-only" type="button" aria-label="展开项目列表" aria-expanded="false" aria-controls="sidebar">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <div class="brand">
+        <h1>视频审核工具</h1>
+        <span id="serverBadge" class="pill subtle">连接中…</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="refreshBtn" class="btn ghost" type="button" title="重新扫描项目目录">刷新</button>
+      <button id="shareBtn" class="btn secondary" type="button">跨设备地址</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="项目与媒体目录">
+      <div class="sidebar-head">
+        <h2>项目与封面</h2>
+        <button id="sidebarClose" class="btn ghost icon-only mobile-only" type="button" aria-label="关闭项目目录">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <div class="search-wrap">
+        <label for="projectFilter" class="visually-hidden">筛选项目、视频版本或封面</label>
+        <input id="projectFilter" type="search" placeholder="筛选项目名、版本或封面…" autocomplete="off">
+      </div>
+      <nav id="projectList" class="project-list" aria-label="视频与封面项目"></nav>
+    </aside>
+
+    <main id="stageMain" class="stage" tabindex="-1">
+      <section class="player-section" aria-label="审阅画布">
+        <div class="video-header">
+          <div class="video-title-block">
+            <div class="eyebrow-row">
+              <p id="currentProject" class="eyebrow">请选择左侧项目</p>
+              <span id="modeBadge" class="pill accent-soft">视频审阅</span>
+            </div>
+            <h2 id="currentTitle">等待加载媒体…</h2>
+          </div>
+          <div id="assetSwitcher" class="asset-switcher" aria-label="同项目视频与封面快速切换"></div>
+        </div>
+
+        <div id="mediaStage" class="media-stage">
+          <div id="videoWrap" class="media-wrap">
+            <video id="player" controls playsinline preload="metadata" crossorigin="anonymous"></video>
+          </div>
+
+          <div id="coverWrap" class="media-wrap cover-wrap" hidden>
+            <img id="coverImg" src="" alt="封面审阅预览">
+          </div>
+
+          <div id="pinLayer" class="pin-layer" aria-label="画面批注图钉层">
+            <div id="pinClickCanvas" class="pin-click-canvas" role="presentation"></div>
+            <div id="pinCrosshairChip" class="pin-crosshair-chip" aria-hidden="true" hidden></div>
+            <div id="pinMarkers" class="pin-markers"></div>
+          </div>
+
+          <div id="pinModeBanner" class="pin-mode-banner" hidden>
+            <span aria-hidden="true">📍</span>
+            <span id="pinModeBannerText">打点模式已开启 · 点击画面任意位置标注精确像素坐标</span>
+          </div>
+        </div>
+
+        <div id="stageToolbar" class="toolbar transport-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="精准审阅控制条" aria-controls="mediaStage">
+          <div class="btn-group" role="group" aria-label="播放与逐帧控制" data-mode-only="video">
+            <button class="btn ghost" type="button" data-seek="-5" title="后退 5 秒 (Shift+←)">-5s</button>
+            <button class="btn ghost" type="button" data-seek="-1" title="后退 1 秒 (←)">-1s</button>
+            <button class="btn ghost" type="button" data-frame="-1" title="上一帧">-1帧</button>
+            <button id="playPauseBtn" class="btn primary" type="button" title="播放或暂停 (Space)">播放</button>
+            <button class="btn ghost" type="button" data-frame="1" title="下一帧">+1帧</button>
+            <button class="btn ghost" type="button" data-seek="1" title="前进 1 秒 (→)">+1s</button>
+            <button class="btn ghost" type="button" data-seek="5" title="前进 5 秒 (Shift+→)">+5s</button>
+          </div>
+
+          <div class="time-readout" aria-live="off" data-mode-only="video">
+            <code id="timeNow">00:00.0</code>
+            <span class="sep" aria-hidden="true">/</span>
+            <code id="timeDur">00:00.0</code>
+          </div>
+
+          <span class="toolbar-sep" role="separator" aria-orientation="vertical" data-mode-only="video"></span>
+
+          <div class="btn-group speed-group" role="group" aria-label="倍速播放" data-mode-only="video">
+            <button class="btn chip" type="button" data-rate="0.5" aria-pressed="false">0.5x</button>
+            <button class="btn chip" type="button" data-rate="1" aria-pressed="true">1x</button>
+            <button class="btn chip" type="button" data-rate="1.25" aria-pressed="false">1.25x</button>
+            <button class="btn chip" type="button" data-rate="1.5" aria-pressed="false">1.5x</button>
+            <button class="btn chip" type="button" data-rate="2" aria-pressed="false">2x</button>
+          </div>
+
+          <span class="toolbar-sep" role="separator" aria-orientation="vertical" data-mode-only="video"></span>
+
+          <div class="btn-group pin-group" role="group" aria-label="画面空间标注控制">
+            <button id="pinModeBtn" class="btn secondary" type="button" aria-pressed="false" data-mode-only="video" title="开启后暂停点击画面任意像素打点 (快捷键 C)">
+              <span aria-hidden="true">📍</span> 画面打点
+            </button>
+            <button id="showAllPinsBtn" class="btn ghost" type="button" aria-pressed="false" data-mode-only="video" title="在画面上显示全部时间点的批注图钉">
+              全部图钉
+            </button>
+            <button id="coverFitBtn" class="btn secondary" type="button" aria-pressed="false" data-mode-only="cover" hidden title="切换适应窗口与大图检视">
+              1:1 放大检视
+            </button>
+          </div>
+
+          <span class="toolbar-sep" role="separator" aria-orientation="vertical"></span>
+
+          <div class="btn-group utility-group" role="group" aria-label="画质与分享操作">
+            <button id="proxyToggleBtn" class="btn secondary" type="button" aria-pressed="false" data-mode-only="video" title="局域网默认直播原片；外网/慢网速可切 1080p 流畅代理">原画直播</button>
+            <button id="copyLinkBtn" class="btn ghost" type="button">复制直链</button>
+            <a id="downloadLink" class="btn ghost" href="#" download>下载原文件</a>
+          </div>
+        </div>
+
+        <div id="metaStrip" class="meta-strip"></div>
+      </section>
+
+      <section class="panel-section" aria-label="批注与项目辅助信息">
+        <div class="tabs" role="tablist" aria-label="审阅辅助面板">
+          <button id="tabBtn-notes" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="tab-notes" data-tab="notes">
+            <span id="notesTabLabel">画面 &amp; 时间点批注</span>
+            <span id="notesBadge" class="badge">0</span>
+          </button>
+          <button id="tabBtn-qc" class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-qc" data-tab="qc">
+            质检拼板 &amp; 封面一览
+          </button>
+          <button id="tabBtn-edl" class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-edl" data-tab="edl">
+            剪辑单 EDL
+          </button>
+          <button id="tabBtn-report" class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-report" data-tab="report">
+            规格 &amp; 质检报告
+          </button>
+        </div>
+
+        <div id="tab-notes" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtn-notes">
+          <form id="noteForm" class="note-form">
+            <div class="note-form-top">
+              <button id="pinTimeBtn" class="btn secondary" type="button" data-mode-only="video">
+                <span aria-hidden="true">⏱</span> 锁定时间 <code id="pinnedTime">00:00.0</code>
+              </button>
+              <button id="pickSpotBtn" class="btn secondary" type="button" data-mode-only="video">
+                <span aria-hidden="true">📍</span> 画面选点
+              </button>
+              <div id="draftPinBadge" class="draft-pin-chip" hidden>
+                <span aria-hidden="true">📍</span>
+                <code id="draftPinText">@(0, 0)</code>
+                <button id="clearDraftPinBtn" class="chip-clear" type="button" aria-label="清除当前画面选点">✕</button>
+              </div>
+              <span id="coverPinHint" class="inline-hint" data-mode-only="cover" hidden>
+                点击上方封面任意位置即可落点并记录精确像素坐标
+              </span>
+              <label id="pauseOnFocusWrap" class="inline-check" for="pauseOnFocus" data-mode-only="video">
+                <input id="pauseOnFocus" type="checkbox" checked>
+                <span>输入时自动暂停</span>
+              </label>
+              <button id="copyNotesBtn" class="btn ghost" type="button">
+                <span aria-hidden="true">📋</span> 复制全部批注发给 AI
+              </button>
+            </div>
+            <div class="note-input-row">
+              <label for="noteInput" class="visually-hidden">审阅批注内容</label>
+              <textarea id="noteInput" rows="2" placeholder="输入修改意见（可先在画面点击选点，如：右上角参数条底边去掉 / 这里字重再粗一点）…" required></textarea>
+              <button class="btn primary" type="submit">保存批注</button>
+            </div>
+          </form>
+          <ol id="notesList" class="notes-list" role="list"></ol>
+        </div>
+
+        <div id="tab-qc" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-qc" hidden>
+          <div id="qcGallery" class="gallery-grid"></div>
+        </div>
+
+        <div id="tab-edl" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-edl" hidden>
+          <div class="doc-scroll" tabindex="0" role="region" aria-label="剪辑单内容">
+            <pre id="edlContent" class="doc-pre">暂无 EDL 文档</pre>
+          </div>
+        </div>
+
+        <div id="tab-report" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-report" hidden>
+          <div class="doc-scroll" tabindex="0" role="region" aria-label="质检报告与技术规格">
+            <pre id="reportContent" class="doc-pre">暂无质检报告</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Top-layer Figma-style pin preview popover -->
+  <div id="pinPopover" popover="auto" class="pin-popover" role="region" aria-label="图钉批注详情">
+    <div class="pin-popover-inner">
+      <div class="pin-popover-head">
+        <span id="popPinIndex" class="pin-num-pill">#1</span>
+        <span id="popPinTime" class="pill subtle"></span>
+        <code id="popPinCoords" class="coord-code"></code>
+      </div>
+      <p id="popPinText" class="pin-popover-text"></p>
+      <div class="pin-popover-foot">
+        <span id="popPinMeta" class="note-sub"></span>
+        <div class="pin-popover-actions">
+          <button id="popFocusListBtn" class="btn ghost compact" type="button">定位列表</button>
+          <button id="popDeleteBtn" class="btn danger compact" type="button">删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centralized status live region outside toolbars -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Native modal dialogs with declarative closedby="any" + Safari fallback -->
+  <dialog id="copyFallbackDialog" class="modal share-modal" closedby="any" aria-labelledby="copyFallbackTitle">
+    <div class="modal-head">
+      <h3 id="copyFallbackTitle">手动复制文本</h3>
+      <form method="dialog">
+        <button class="btn ghost" type="submit">关闭</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <p class="hint">当前浏览器限制自动写入剪贴板，已为你选中全部内容，点「拷贝」即可：</p>
+      <label for="copyFallbackText" class="visually-hidden">待复制文本</label>
+      <textarea id="copyFallbackText" class="fallback-textarea" rows="8" readonly></textarea>
+    </div>
+  </dialog>
+
+  <dialog id="lightboxDialog" class="modal lightbox" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="modal-head">
+      <h3 id="lightboxTitle">质检大图</h3>
+      <form method="dialog">
+        <button class="btn ghost" type="submit">关闭</button>
+      </form>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="质检大图预览">
+    </div>
+  </dialog>
+
+  <dialog id="shareDialog" class="modal share-modal" closedby="any" aria-labelledby="shareTitle">
+    <div class="modal-head">
+      <h3 id="shareTitle">跨设备访问地址</h3>
+      <form method="dialog">
+        <button class="btn ghost" type="submit">关闭</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <p>在同局域网的 iPad、iPhone 或其他电脑浏览器打开以下任一地址即可免下载直播审片与封面打点：</p>
+      <ul id="addressList" class="address-list" role="list"></ul>
+      <p class="hint">提示：如需外网远程审片，可在主机与移动设备安装 Tailscale（组网后上方会自动显示 <code>100.x</code> 地址），并在启动参数 <code>--token</code> 或 <code>config.json</code> 中配置 <code>auth_token</code>。</p>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js?v=3" defer></script>
+</body>
+</html>
