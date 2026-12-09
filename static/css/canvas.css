@@ -1,0 +1,346 @@
+/* Cinema Video Stage, Figma Cover Studio Canvas, and Spatial Pixel Pins */
+
+.canvas-box {
+  position: relative;
+  flex: 1;
+  min-block-size: 280px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-canvas-box {
+  background: #06070a;
+}
+
+.video-canvas-box video {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  background: #06070a;
+}
+
+/* Figma-style studio matte canvas for Cover Review Page */
+.cover-canvas-box {
+  background:
+    radial-gradient(circle, rgba(128, 138, 158, 0.24) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--cover-mat);
+}
+
+.cover-scroll-viewport {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.85rem, 2vw, 1.75rem);
+}
+
+.cover-canvas-box.zoom-active .cover-scroll-viewport {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.cover-img-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.cover-canvas-box.zoom-active .cover-img-shell {
+  inline-size: max-content;
+  block-size: max-content;
+  margin: auto;
+}
+
+.cover-img-shell img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.14);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cover-canvas-box.zoom-active .cover-img-shell img {
+  max-inline-size: none;
+  max-block-size: none;
+}
+
+.canvas-box.pin-armed {
+  box-shadow: inset 0 0 0 2px var(--pin);
+}
+
+/* Exact media-bound Pin Overlay Layer */
+.pin-layer {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: visible;
+}
+
+.pin-click-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  cursor: default;
+  touch-action: manipulation;
+}
+
+.canvas-box.pin-armed .pin-click-canvas {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.pin-crosshair-chip {
+  position: absolute;
+  inset-block-end: 0.6rem;
+  inset-inline-end: 0.6rem;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(10, 14, 22, 0.84);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  z-index: 10;
+}
+
+.pin-mode-banner {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(13, 153, 255, 0.92);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  max-inline-size: calc(100% - 1.5rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pin-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Figma teardrop pins */
+.pin-marker,
+.pin-draft {
+  position: absolute;
+  pointer-events: auto;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 50% 4px;
+  background: var(--pin);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  transform: translate(-15%, -100%);
+  transform-origin: 15% 100%;
+  z-index: 9;
+}
+
+.pin-marker[data-flip-y="true"],
+.pin-draft[data-flip-y="true"] {
+  border-radius: 4px 50% 50% 50%;
+  transform: translate(-15%, 0%);
+  transform-origin: 15% 0%;
+}
+
+.pin-marker[data-flip-x="true"],
+.pin-draft[data-flip-x="true"] {
+  border-radius: 50% 50% 4px 50%;
+  transform: translate(-85%, -100%);
+  transform-origin: 85% 100%;
+}
+
+.pin-marker[data-flip-x="true"][data-flip-y="true"],
+.pin-draft[data-flip-x="true"][data-flip-y="true"] {
+  border-radius: 50% 4px 50% 50%;
+  transform: translate(-85%, 0%);
+  transform-origin: 85% 0%;
+}
+
+.pin-marker.is-hidden {
+  display: none;
+}
+
+.pin-marker.is-dimmed {
+  opacity: 0.4;
+  scale: 0.86;
+}
+
+.pin-marker.is-highlighted {
+  background: #f59e0b;
+  color: #111827;
+  z-index: 14;
+  scale: 1.16;
+}
+
+.pin-draft {
+  background: var(--pin-draft);
+  pointer-events: none;
+  z-index: 13;
+}
+
+.pin-draft::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 2px solid var(--pin-draft);
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pin-marker {
+    transition: scale 150ms ease-out, opacity 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .pin-draft::after {
+    animation: pin-pulse 1.4s ease-out infinite;
+  }
+  .pin-marker.pulse {
+    animation: pin-pop 380ms ease-out;
+  }
+}
+
+@keyframes pin-pulse {
+  0% { scale: 1; opacity: 0.72; }
+  100% { scale: 1.55; opacity: 0; }
+}
+
+@keyframes pin-pop {
+  0% { scale: 0.9; }
+  45% { scale: 1.32; }
+  100% { scale: 1.16; }
+}
+
+@media (hover: hover) {
+  .pin-marker:hover {
+    opacity: 1;
+    scale: 1.15;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    z-index: 15;
+  }
+}
+
+/* Top-layer Pin Preview Popover (CSS Anchor Positioning gated with @supports + JS fallback) */
+.pin-popover {
+  max-inline-size: min(320px, calc(100vw - 1.5rem));
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34);
+}
+
+.pin-popover:is(:popover-open, .\:popover-open),
+.pin-popover.fallback-open {
+  display: block;
+  z-index: 60;
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+@supports (position-area: block-start) and (anchor-name: --a) {
+  .pin-popover[data-anchored="css"] {
+    position-anchor: --active-pin;
+    position-area: block-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+    margin: 0 0 8px 0;
+  }
+}
+
+.pin-popover[data-anchored="js"] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+
+.pin-popover-inner {
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pin-popover-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.pin-popover-text {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+}
+
+.pin-popover-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border);
+}
+
+.pin-popover-actions {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+@media (max-width: 899px) {
+  .canvas-box {
+    block-size: 52dvh;
+    flex: none;
+  }
+}

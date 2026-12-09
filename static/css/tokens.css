@@ -1,0 +1,184 @@
+/* Design tokens, color-scheme cascade, and critical [hidden] invariant */
+:root {
+  color-scheme: light dark;
+
+  --bg-l: #f3f4f6;
+  --bg-d: #0b0d11;
+  --surface-l: #ffffff;
+  --surface-d: #13161d;
+  --surface-2-l: #eef0f4;
+  --surface-2-d: #1b202a;
+  --surface-3-l: #e4e7ee;
+  --surface-3-d: #252b38;
+  --border-l: rgba(15, 23, 42, 0.1);
+  --border-d: rgba(255, 255, 255, 0.09);
+  --border-strong-l: rgba(15, 23, 42, 0.18);
+  --border-strong-d: rgba(255, 255, 255, 0.18);
+  --text-l: #111827;
+  --text-d: #eef1f6;
+  --muted-l: #5b6474;
+  --muted-d: #8b95a7;
+
+  --brand-l: #0066dc;
+  --brand-d: #3b9eff;
+  --brand-fg-l: #ffffff;
+  --brand-fg-d: #061322;
+  --pin-l: #0d99ff;
+  --pin-d: #38a5ff;
+  --pin-draft-l: #7c3aed;
+  --pin-draft-d: #a78bfa;
+  --danger-l: #d92d20;
+  --danger-d: #ff6b6b;
+  --ok-l: #16a34a;
+  --ok-d: #34d399;
+  --cover-mat-l: #e3e6ec;
+  --cover-mat-d: #0f1218;
+
+  /* Defaults (light) with media fallback for browsers without light-dark() */
+  --bg: var(--bg-l);
+  --surface: var(--surface-l);
+  --surface-2: var(--surface-2-l);
+  --surface-3: var(--surface-3-l);
+  --border: var(--border-l);
+  --border-strong: var(--border-strong-l);
+  --text: var(--text-l);
+  --muted: var(--muted-l);
+  --brand: var(--brand-l);
+  --brand-fg: var(--brand-fg-l);
+  --pin: var(--pin-l);
+  --pin-draft: var(--pin-draft-l);
+  --danger: var(--danger-l);
+  --ok: var(--ok-l);
+  --cover-mat: var(--cover-mat-l);
+
+  --topbar-h: 48px;
+  --target-size: 28px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  accent-color: var(--brand);
+}
+
+/* Map <meta name="color-scheme"> override back to :root per dark-mode-toggle guide */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--bg-d);
+    --surface: var(--surface-d);
+    --surface-2: var(--surface-2-d);
+    --surface-3: var(--surface-3-d);
+    --border: var(--border-d);
+    --border-strong: var(--border-strong-d);
+    --text: var(--text-d);
+    --muted: var(--muted-d);
+    --brand: var(--brand-d);
+    --brand-fg: var(--brand-fg-d);
+    --pin: var(--pin-d);
+    --pin-draft: var(--pin-draft-d);
+    --danger: var(--danger-d);
+    --ok: var(--ok-d);
+    --cover-mat: var(--cover-mat-d);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(var(--bg-l), var(--bg-d));
+    --surface: light-dark(var(--surface-l), var(--surface-d));
+    --surface-2: light-dark(var(--surface-2-l), var(--surface-2-d));
+    --surface-3: light-dark(var(--surface-3-l), var(--surface-3-d));
+    --border: light-dark(var(--border-l), var(--border-d));
+    --border-strong: light-dark(var(--border-strong-l), var(--border-strong-d));
+    --text: light-dark(var(--text-l), var(--text-d));
+    --muted: light-dark(var(--muted-l), var(--muted-d));
+    --brand: light-dark(var(--brand-l), var(--brand-d));
+    --brand-fg: light-dark(var(--brand-fg-l), var(--brand-fg-d));
+    --pin: light-dark(var(--pin-l), var(--pin-d));
+    --pin-draft: light-dark(var(--pin-draft-l), var(--pin-draft-d));
+    --danger: light-dark(var(--danger-l), var(--danger-d));
+    --ok: light-dark(var(--ok-l), var(--ok-d));
+    --cover-mat: light-dark(var(--cover-mat-l), var(--cover-mat-d));
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 40px;
+  }
+}
+
+/* CRITICAL: Never allow flex/grid component rules to override the HTML [hidden] attribute */
+[hidden] {
+  display: none !important;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
+}
+
+:where(button, a.btn, a.page-tab, input:not([type="checkbox"])) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  z-index: 200;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: var(--brand-fg);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Theme toggle icon visibility driven purely by active color scheme */
+.theme-icon-light { display: none; }
+.theme-icon-dark { display: inline-flex; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-light { display: inline-flex; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-dark { display: none; }
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-light { display: inline-flex; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-dark { display: none; }
